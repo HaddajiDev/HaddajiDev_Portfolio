@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react"
 import { motion, useInView, useAnimation } from "framer-motion"
-import { ArrowDown, Code, Gamepad2, Terminal, Github, Linkedin, Mail } from "lucide-react"
+import { ArrowDown, Code, Gamepad2, Terminal, Github, Linkedin, Mail, Ghost } from "lucide-react"
 import Link from "next/link"
-import { projects, personalInfo, skills } from "@/lib/data"
-import { useCursor } from "@/hooks/use-cursor"
+import { projects, personalInfo, skills, featuredGame } from "@/lib/data"
 import axios from 'axios';
 import { message } from 'antd';
 import { useAlert } from "../components/AlertProvider";
@@ -15,10 +14,9 @@ import Threads from '@/components/Threads';
 import Particles from "@/components/particales"
 import TiltedCard from "@/components/TiltedCard"
 import { ShowcaseCard } from "@/components/showcase-cards"
+import { SteamFeature } from "@/components/steam-feature"
 
 export default function Portfolio() {
-  useCursor()
-
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100">
       <HeroSection />
@@ -546,6 +544,24 @@ function ProjectsSection() {
               ))}
             </div>
           </div>
+
+          <div>
+            <motion.div
+              variants={{
+                hidden: { opacity: 0 },
+                visible: { opacity: 1 },
+              }}
+              initial="hidden"
+              animate={controls}
+              transition={{ duration: 0.1}}
+              className="flex items-center gap-3 mb-8"
+            >
+              <Ghost className="w-6 h-6 text-purple-400" />
+              <h3 className="text-2xl font-semibold">Now on Steam</h3>
+            </motion.div>
+
+            <SteamFeature project={featuredGame} logo="/two-fifteen/logo.png" />
+          </div>
         </div>
       </div>
     </section>
@@ -567,9 +583,9 @@ function ContactSection() {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: false, amount: 0.3 })
   const controls = useAnimation()
-  const [name, setName] = useState<string>()
-  const [email, setEmail] = useState<string>()
-  const [_message, setMessage] = useState<string>()
+  const [name, setName] = useState<string>("")
+  const [email, setEmail] = useState<string>("")
+  const [_message, setMessage] = useState<string>("")
   const [priority, setPriority] = useState<string>("low")
   const { showAlert } = useAlert()
   const [loading, setLoading] = useState<boolean>(false)
@@ -583,21 +599,27 @@ function ContactSection() {
         message: _message,
         priority,
       })
-      showAlert("Success", "Thank You For You Message <3", "success")
-      setLoading(false)
+      showAlert("Success", "Thank You For Your Message <3", "success")
+      setName("")
+      setEmail("")
+      setMessage("")
+      setPriority("low")
     } catch (error) {
       console.log(error)
+      showAlert("Error", "Something went wrong, please try again or email me directly", "error")
+    } finally {
+      setLoading(false)
     }
   }
 
   const handleSubmit = () => {
-    try {
-      if (name && email && _message && priority) {
-        sendInfo(name, email, _message, priority)
-      } else {
-        showAlert("Error", "You Have To Fill All The Feilds", "error")
-      }
-    } catch (error) {}
+    if (!name.trim() || !email.trim() || !_message.trim()) {
+      showAlert("Error", "You Have To Fill All The Fields", "error")
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      showAlert("Error", "Please Enter A Valid Email", "error")
+    } else {
+      sendInfo(name.trim(), email.trim(), _message.trim(), priority)
+    }
   }
   useEffect(() => {
     if (isInView) {
@@ -675,11 +697,11 @@ function ContactSection() {
               </Link>
 
               <Link
-                href="www.linkedin.com/in/ahmed-haddaji-b70953299"
+                href="https://www.linkedin.com/in/ahmed-haddaji-b70953299"
                 className="flex items-center gap-3 text-gray-300 hover:text-purple-400 transition-colors"
               >
                 <Linkedin className="w-5 h-5" />
-                <span>linkedin.com/in/ahmedhaddaji</span>
+                <span>linkedin.com/in/ahmed-haddaji-b70953299</span>
               </Link>
             </div>
           </motion.div>
@@ -704,6 +726,7 @@ function ContactSection() {
                   id="name"
                   className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-200"
                   placeholder="Your name"
+                  value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
               </div>
@@ -717,6 +740,7 @@ function ContactSection() {
                   id="email"
                   className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-200"
                   placeholder="Your email"
+                  value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
@@ -730,6 +754,7 @@ function ContactSection() {
                   rows={4}
                   className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-200"
                   placeholder="Your message"
+                  value={_message}
                   onChange={(e) => setMessage(e.target.value)}
                 ></textarea>
               </div>

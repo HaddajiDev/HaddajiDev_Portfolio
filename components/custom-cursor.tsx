@@ -25,6 +25,7 @@ export default function CustomCursor() {
     let mouseY = 0
     let circleX = 0
     let circleY = 0
+    let frameId = 0
 
     // Update dot position immediately with mouse
     const moveCursor = (e: MouseEvent) => {
@@ -47,43 +48,30 @@ export default function CustomCursor() {
       circle.style.top = `${circleY}px`
 
       // Continue the animation loop
-      requestAnimationFrame(animateCircle)
+      frameId = requestAnimationFrame(animateCircle)
     }
 
-    // Handle hover states for interactive elements
-    const handleMouseEnter = () => {
-      circle.classList.add("hovered")
-    }
+    // Delegate hover detection so elements rendered after mount are covered too
+    const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .interactive'
 
-    const handleMouseLeave = () => {
-      circle.classList.remove("hovered")
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as Element | null
+      circle.classList.toggle("hovered", !!target?.closest?.(interactiveSelector))
     }
 
     // Add event listeners
     document.addEventListener("mousemove", moveCursor)
+    document.addEventListener("mouseover", handleMouseOver)
 
     // Start the animation loop
-    requestAnimationFrame(animateCircle)
-
-    // Add hover effect for all interactive elements
-    const interactiveElements = document.querySelectorAll(
-      'a, button, input, textarea, select, [role="button"], .interactive',
-    )
-
-    interactiveElements.forEach((target) => {
-      target.addEventListener("mouseenter", handleMouseEnter)
-      target.addEventListener("mouseleave", handleMouseLeave)
-    })
+    frameId = requestAnimationFrame(animateCircle)
 
     // Cleanup function
     return () => {
       clearTimeout(visibilityTimeout)
+      cancelAnimationFrame(frameId)
       document.removeEventListener("mousemove", moveCursor)
-
-      interactiveElements.forEach((target) => {
-        target.removeEventListener("mouseenter", handleMouseEnter)
-        target.removeEventListener("mouseleave", handleMouseLeave)
-      })
+      document.removeEventListener("mouseover", handleMouseOver)
     }
   }, [])
 

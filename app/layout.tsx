@@ -18,9 +18,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <head>
-        <link rel="icon" href="/imgs/logo.png" />
-      </head>
       <body className={inter.className}>
         <ClientLayout><AlertProvider>{children}</AlertProvider></ClientLayout>
       </body>

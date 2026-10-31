@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, Code, Gamepad2, Terminal, Github, ExternalLink, SquareRadical } from "lucide-react"
 import Link from "next/link"
-import { projects, type Project } from "@/lib/data"
+import { projects, featuredGame, type Project } from "@/lib/data"
 import { ShowcaseArt } from "@/components/showcase-cards"
 
 export default function ProjectDetails() {
@@ -23,7 +23,7 @@ export default function ProjectDetails() {
       if (type === "web") {
         foundProject = projects.web.find((p) => p.slug === slug)
       } else if (type === "game") {
-        foundProject = projects.game.find((p) => p.slug === slug)
+        foundProject = projects.game.find((p) => p.slug === slug) ?? (featuredGame.slug === slug ? featuredGame : undefined)
       } else if (type === "other") {
         foundProject = projects.other.find((p) => p.slug === slug)
       }
@@ -184,7 +184,13 @@ export default function ProjectDetails() {
                     className="flex items-center gap-3 text-gray-300 hover:text-purple-400 transition-colors"
                   >
                     <ExternalLink className="w-5 h-5" />
-                    <span>{project.cardStyle === "geometry" ? "Get it on Google Play" : "View Live Demo"}</span>
+                    <span>
+                      {project.cardStyle === "geometry"
+                        ? "Get it on Google Play"
+                        : project.links.live.includes("store.steampowered.com")
+                          ? "Get it on Steam"
+                          : "View Live Demo"}
+                    </span>
                   </a>
                 )}
               </div>

@@ -325,6 +325,25 @@ export const projects: ProjectsData = {
   ]
 };
 
+/** Shown in its own "Now on Steam" section rather than the game grid; its detail page lives under /projects/game. */
+export const featuredGame: Project = {
+  title: "Two-Fifteen",
+  slug: "two-fifteen",
+  description: "Never trust a voice that sounds like someone you love.",
+  fullDescription: "A first-person PSX horror game. Your baby is gone, and the things wearing your in-laws' faces are still in the house. Get the lights back on, hide when you hear footsteps on the stairs, and never trust a voice that sounds like someone you love.",
+  tags: ["Unity", "C#", "PSX Horror", "PC"],
+  images: [
+    "/two-fifteen/ruth.webp",
+    "/two-fifteen/the-window.webp",
+    "/two-fifteen/long-hall.webp",
+    "/two-fifteen/spider-torchlight.webp",
+    "/two-fifteen/spider-beam.webp",
+  ],
+  links: {
+    live: "https://store.steampowered.com/app/5309090",
+  },
+}
+
 export interface PersonalInfo {
   name: string
   age: string
