@@ -7,9 +7,21 @@ export interface Project {
   images?: string[]
   /** Selects the project's bespoke, image-free card art (see components/showcase-cards.tsx). */
   cardStyle?: "terminal" | "geometry"
+  /** Unreleased projects get an "Upcoming" badge and a wishlist link instead of a store link. */
+  status?: "upcoming"
+  tagline?: string
+  /** Alt text for each entry in `images`, in the same order. */
+  imageAlts?: string[]
+  /** Wide key art shown above the overview on the detail page. */
+  banner?: { src: string; alt: string }
+  features?: string[]
+  /** Listed under "Technologies Used"; falls back to `tags`. */
+  tech?: string[]
+  info?: { label: string; value: string }[]
   links?: {
     github?: string
     live?: string
+    itch?: string
   }
 }
 
@@ -341,6 +353,61 @@ export const featuredGame: Project = {
   ],
   links: {
     live: "https://store.steampowered.com/app/5309090",
+  },
+}
+
+/** Shown first, in its own "Coming to Steam" section; its detail page lives under /projects/game. */
+export const upcomingGame: Project = {
+  title: "Boil the Ocean",
+  slug: "boil-the-ocean",
+  status: "upcoming",
+  tagline: "One simple job: boil the sea. All of it.",
+  description: "A first-person factory game where you boil a 21.4-billion-litre ocean. Start with a pot and a candle, bottle the steam, sell it by rocket and automate the whole chain.",
+  tags: ["Factory", "Automation", "Simulation", "First-person", "Co-op up to 8"],
+  banner: {
+    src: "/boil-the-ocean/banner.webp",
+    alt: "Boil the Ocean key art: the game logo beside a rocket launching over a row of steaming factories",
+  },
+  images: [
+    "/boil-the-ocean/steam-plant-row.webp",
+    "/boil-the-ocean/rocket-liftoff.webp",
+    "/boil-the-ocean/pot-over-candle.webp",
+    "/boil-the-ocean/reactor-line.webp",
+    "/boil-the-ocean/intern-asleep.webp",
+  ],
+  imageAlts: [
+    "Boil the Ocean: a row of steam plants on a sandy island, white steam billowing from every chimney",
+    "Boil the Ocean: a rocket lifting off in front of the steam plants under a Liftoff! banner",
+    "Boil the Ocean: an early pot boiling over a candle on the beach, next to a bucket and bottles of steam",
+    "Boil the Ocean: a green-domed reactor feeding bottles of steam onto a long conveyor belt",
+    "Boil the Ocean: an intern named Sven asleep at a control desk beside two rockets on their pads",
+  ],
+  features: [
+    "Ten ways to boil, from a candle to a reactor and steam plants",
+    "Pumps, water mains, conveyor belts, crate packers and up to six rocket pads",
+    "Every litre really leaves the ocean: the sea level drops and wrecks appear",
+    "100 seabed finds to collect",
+    "Online co-op with voice chat, 30 languages, 27 Steam achievements",
+  ],
+  tech: [
+    "Unity",
+    "C#",
+    "FishNet networking",
+    "Steam integration (achievements, cloud saves, voice)",
+    "Custom shaders",
+    "Automated tests",
+  ],
+  info: [
+    { label: "Status", value: "Upcoming, coming to Steam" },
+    { label: "Role", value: "Developer (HaddajiDev)" },
+    { label: "Engine", value: "Unity, C#" },
+    { label: "Platform", value: "Windows PC (Steam)" },
+    { label: "Genre", value: "First-person factory / automation / simulation" },
+    { label: "Players", value: "Solo or online co-op up to 8 players" },
+  ],
+  links: {
+    live: "https://store.steampowered.com/app/5630880/Boil_the_Ocean/",
+    itch: "https://haddajidev.itch.io/boil-the-ocean",
   },
 }
 

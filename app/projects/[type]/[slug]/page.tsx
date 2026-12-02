@@ -4,8 +4,9 @@ import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, Code, Gamepad2, Terminal, Github, ExternalLink, SquareRadical } from "lucide-react"
 import Link from "next/link"
-import { projects, featuredGame, type Project } from "@/lib/data"
+import { projects, featuredGame, upcomingGame, type Project } from "@/lib/data"
 import { ShowcaseArt } from "@/components/showcase-cards"
+import { UpcomingBadge } from "@/components/upcoming-badge"
 
 export default function ProjectDetails() {
   const params = useParams()
@@ -23,7 +24,7 @@ export default function ProjectDetails() {
       if (type === "web") {
         foundProject = projects.web.find((p) => p.slug === slug)
       } else if (type === "game") {
-        foundProject = projects.game.find((p) => p.slug === slug) ?? (featuredGame.slug === slug ? featuredGame : undefined)
+        foundProject = [...projects.game, featuredGame, upcomingGame].find((p) => p.slug === slug)
       } else if (type === "other") {
         foundProject = projects.other.find((p) => p.slug === slug)
       }
@@ -98,6 +99,7 @@ export default function ProjectDetails() {
               <div className="text-sm uppercase tracking-wider text-purple-300">
                 {params.type === "web" ? "Web Development" : params.type === "game" ? "Game Development" : "Other Project"}
               </div>
+              {project.status === "upcoming" && <UpcomingBadge />}
             </div>
 
             <h1 className="text-4xl md:text-5xl font-bold mb-4 glitch" data-text={project.title}>
@@ -118,8 +120,28 @@ export default function ProjectDetails() {
       <div className="max-w-5xl mx-auto px-8 py-12">
         <div className="grid md:grid-cols-[2fr_1fr] gap-8">
           <div>
+            {project.banner && (
+              <img
+                src={project.banner.src}
+                alt={project.banner.alt}
+                className="w-full aspect-[1920/760] object-cover rounded-lg border border-purple-500/20 mb-8"
+              />
+            )}
+
             <h2 className="text-2xl font-semibold mb-4">Project Overview</h2>
+            {project.tagline && <p className="text-lg font-semibold text-white mb-3">{project.tagline}</p>}
             <p className="text-gray-300 mb-8 leading-relaxed">{project.fullDescription || project.description}</p>
+
+            {project.features && (
+              <>
+                <h2 className="text-2xl font-semibold mb-4">Features</h2>
+                <ul className="list-disc space-y-2 pl-5 mb-8 text-gray-300 leading-relaxed marker:text-purple-400">
+                  {project.features.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
+              </>
+            )}
 
             {project.images && project.images.length > 0 ? (
               <>
@@ -132,7 +154,7 @@ export default function ProjectDetails() {
                     >
                       <img
                         src={image || "/placeholder.svg"}
-                        alt={`${project.title} screenshot ${index + 1}`}
+                        alt={project.imageAlts?.[index] ?? `${project.title} screenshot ${index + 1}`}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -188,17 +210,45 @@ export default function ProjectDetails() {
                       {project.cardStyle === "geometry"
                         ? "Get it on Google Play"
                         : project.links.live.includes("store.steampowered.com")
-                          ? "Get it on Steam"
+                          ? project.status === "upcoming"
+                            ? "Wishlist on Steam"
+                            : "Get it on Steam"
                           : "View Live Demo"}
                     </span>
                   </a>
                 )}
+
+                {project.links?.itch && (
+                  <a
+                    href={project.links.itch}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 text-gray-300 hover:text-purple-400 transition-colors"
+                  >
+                    <ExternalLink className="w-5 h-5" />
+                    <span>View on itch.io</span>
+                  </a>
+                )}
               </div>
+
+              {project.info && (
+                <div className="mt-8">
+                  <h3 className="text-xl font-semibold mb-4">Game Info</h3>
+                  <dl className="space-y-3 text-sm">
+                    {project.info.map(({ label, value }) => (
+                      <div key={label}>
+                        <dt className="text-purple-300">{label}</dt>
+                        <dd className="text-gray-300">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
 
               <div className="mt-8">
                 <h3 className="text-xl font-semibold mb-4">Technologies Used</h3>
                 <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
+                  {(project.tech ?? project.tags).map((tag) => (
                     <span
                       key={tag}
                       className="px-3 py-1 bg-gray-800 text-purple-300 rounded-full text-sm border border-purple-500/20"

@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react"
 import { motion, useInView, useAnimation } from "framer-motion"
-import { ArrowDown, Code, Gamepad2, Terminal, Github, Linkedin, Mail, Ghost } from "lucide-react"
+import { ArrowDown, Code, Gamepad2, Terminal, Github, Linkedin, Mail, Ghost, Rocket } from "lucide-react"
 import Link from "next/link"
-import { projects, personalInfo, skills, featuredGame } from "@/lib/data"
+import { projects, personalInfo, skills, featuredGame, upcomingGame } from "@/lib/data"
 import axios from 'axios';
 import { message } from 'antd';
 import { useAlert } from "../components/AlertProvider";
@@ -449,7 +449,8 @@ function ProjectCard({ project, type, index } : any) {
 
 function ProjectsSection() {
   const ref = useRef(null)
-  const isInView = useInView(ref, { once: false, amount: 0.1 })
+  // "some", not a fraction: on phones this section is over 10 screens tall, so 10% of it never fits in view
+  const isInView = useInView(ref, { once: false, amount: "some" })
   const controls = useAnimation()
 
   useEffect(() => {
@@ -479,6 +480,24 @@ function ProjectsSection() {
         </motion.div>
 
         <div className="space-y-16">
+          <div>
+            <motion.div
+              variants={{
+                hidden: { opacity: 0 },
+                visible: { opacity: 1 },
+              }}
+              initial="hidden"
+              animate={controls}
+              transition={{ duration: 0.1 }}
+              className="flex items-center gap-3 mb-8"
+            >
+              <Rocket className="w-6 h-6 text-purple-400" />
+              <h3 className="text-2xl font-semibold">Coming to Steam</h3>
+            </motion.div>
+
+            <SteamFeature project={upcomingGame} logo={{ src: "/boil-the-ocean/logo.webp", width: 800, height: 353 }} />
+          </div>
+
           <div>
             <motion.div
               variants={{
@@ -560,7 +579,7 @@ function ProjectsSection() {
               <h3 className="text-2xl font-semibold">Now on Steam</h3>
             </motion.div>
 
-            <SteamFeature project={featuredGame} logo="/two-fifteen/logo.png" />
+            <SteamFeature project={featuredGame} logo={{ src: "/two-fifteen/logo.png", width: 517, height: 69 }} retro />
           </div>
         </div>
       </div>
